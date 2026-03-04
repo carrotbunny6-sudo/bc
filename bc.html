@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-MY">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2022年全柔华小华文笔试比赛 (精简平衡版)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --primary: #4A90E2; --primary-dark: #357ABD;
+    --success: #2ECC71; --error: #E74C3C;
+    --bg: #F5F7FA; --card: #FFFFFF; --text: #2C3E50;
+    --shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+body { margin:0; font-family:'Noto Sans SC',sans-serif; background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+
+/* HEADER */
+header { background:var(--card); padding:0 20px; height:60px; display:flex; justify-content:space-between; align-items:center; box-shadow:var(--shadow); z-index:10; }
+.header-title { font-weight:bold; font-size: 1.1rem; }
+.header-controls { display:flex; gap:10px; align-items:center; }
+.score-badge { background:#eee; color:#555; padding:6px 15px; border-radius:20px; font-weight:bold; font-size:0.9rem; }
+.btn-review { background:var(--primary); color:white; border:none; padding:8px 15px; border-radius:20px; cursor:pointer; font-weight:500; font-size:0.9rem; transition:0.2s; display:flex; align-items:center; gap:5px; }
+.btn-review:hover { background:var(--primary-dark); }
+
+/* NAVIGATION */
+.nav-tabs { display:flex; gap:10px; padding:10px 20px; background:#E1E8EE; overflow-x:auto; white-space:nowrap; scrollbar-width:none; flex-shrink: 0; }
+.nav-tab { border:none; background:none; padding:8px 16px; border-radius:20px; cursor:pointer; color:#666; font-weight:500; transition:0.2s; }
+.nav-tab.active { background:var(--card); color:var(--primary); box-shadow:0 2px 4px rgba(0,0,0,0.1); }
+
+/* LAYOUT ENGINE */
+.app-container { flex:1; display:flex; overflow:hidden; transition:all 0.5s ease; position:relative; }
+.layout-split .panel-left { width:45%; display:block; border-right:1px solid #ddd; }
+.layout-split .panel-right { width:55%; }
+.layout-center .panel-left { display:none; }
+.layout-center .panel-right { width:100%; max-width:800px; margin:0 auto; border-left:1px solid #eee; border-right:1px solid #eee; }
+
+/* PANELS */
+.panel-left { background:#fff; padding:30px; overflow-y:auto; font-family:'Noto Serif SC',serif; line-height:1.8; font-size:1.1rem; }
+.panel-right { background:#F5F7FA; padding:30px; overflow-y:auto; scroll-behavior:smooth; }
+
+/* CONTENT STYLES */
+.passage-title { border-bottom:2px solid var(--primary); padding-bottom:10px; color:var(--primary-dark); margin-top:0; }
+.poem-box { background:#f9f9f9; padding:20px; border-left:4px solid var(--primary); font-style:italic; margin:20px 0; }
+.chart-box { background:#fff; padding:20px; border-radius:8px; border:1px solid #eee; }
+.chart-row { display:flex; align-items:center; margin-bottom:12px; }
+.chart-label { width:60px; font-weight:bold; font-size:0.9rem; }
+.chart-track { flex:1; background:#eee; height:24px; border-radius:12px; margin:0 10px; overflow:hidden; }
+.chart-fill { height:100%; background:var(--primary); display:flex; align-items:center; justify-content:flex-end; padding-right:10px; color:white; font-size:0.8rem; font-weight:bold; width:0; transition:width 1s ease-out; }
+
+/* QUESTION CARD */
+.q-card { background:var(--card); border-radius:12px; padding:25px; margin-bottom:25px; box-shadow:var(--shadow); transition:transform 0.2s; position:relative; overflow:hidden; scroll-margin-top: 20px; }
+.q-card.focus { border: 2px solid var(--primary); box-shadow: 0 0 15px rgba(74, 144, 226, 0.4); }
+.q-card.correct { border-left:5px solid var(--success); }
+.q-card.wrong { border-left:5px solid var(--error); }
+.q-text { font-size:1.1rem; font-weight:600; margin-bottom:20px; color:var(--text); }
+
+/* OPTIONS (Balanced) */
+.opt-btn { 
+    display:flex; align-items:center; width:100%; padding:12px 15px; margin-bottom:10px; 
+    border:2px solid #eee; background:#fff; border-radius:8px; cursor:pointer; 
+    text-align:left; font-size:1rem; transition:0.2s; position:relative;
+    box-sizing: border-box; 
+    min-height: 55px; 
+}
+.opt-btn:hover { background:#f0f8ff; border-color:var(--primary); }
+.opt-letter { 
+    min-width:30px; height:30px; background:#eee; border-radius:50%; 
+    display:flex; align-items:center; justify-content:center; 
+    margin-right:15px; font-weight:bold; color:#666; flex-shrink: 0; 
+}
+.opt-content { flex: 1; line-height: 1.4; font-family: 'Noto Sans SC', sans-serif; }
+
+/* FEEDBACK */
+.opt-btn.success { border-color:var(--success); background:#e8f8f0; }
+.opt-btn.success .opt-letter { background:var(--success); color:white; }
+.opt-btn.error { border-color:var(--error); background:#fdecea; }
+.opt-btn.error .opt-letter { background:var(--error); color:white; }
+
+/* EXPLANATION */
+.explanation { display:none; margin-top:15px; padding:15px; background:#EDF2F7; border-radius:8px; font-size:0.95rem; line-height:1.6; animation:fadeIn 0.5s; }
+.explanation strong { color:var(--primary-dark); }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+
+/* REVIEW MODAL */
+.modal-overlay { 
+    display:none; position:fixed; top:0; left:0; width:100%; height:100%; 
+    background:rgba(0,0,0,0.5); z-index:100; justify-content:center; align-items:center; 
+    opacity:0; transition: opacity 0.3s;
+}
+.modal-overlay.open { display:flex; opacity:1; }
+.modal-content { 
+    background:white; width:90%; max-width:800px; max-height:85vh; 
+    border-radius:12px; padding:25px; display:flex; flex-direction:column; 
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+}
+.modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px solid #eee; padding-bottom:10px; }
+.modal-body { overflow-y:auto; flex:1; padding-right:5px; }
+.modal-close { background:none; border:none; font-size:1.5rem; cursor:pointer; color:#888; }
+.review-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(45px, 1fr)); gap:10px; }
+.review-item { 
+    height:40px; display:flex; align-items:center; justify-content:center; 
+    background:#f0f0f0; border-radius:8px; font-weight:bold; color:#666; cursor:pointer; 
+    font-size:0.9rem; transition:0.2s;
+}
+.review-item:hover { transform:scale(1.1); }
+.review-item.correct { background:var(--success); color:white; }
+.review-item.wrong { background:var(--error); color:white; }
+.review-legend { display:flex; gap:15px; margin-top:10px; font-size:0.9rem; color:#666; justify-content: center;}
+.legend-dot { width:12px; height:12px; border-radius:50%; display:inline-block; margin-right:5px; }
+
+/* MOBILE */
+@media(max-width:768px) {
+    .app-container { flex-direction:column; }
+    .layout-split .panel-left { height:35vh; width:100%; border-right:none; border-bottom:1px solid #ddd; }
+    .layout-split .panel-right { height:65vh; width:100%; }
+    header { padding:0 15px; font-size:0.9rem; }
+    .nav-tabs { padding:5px; }
+    .header-title { display:none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="header-title">📝 2022 全柔华小华文笔试</div>
+    <div class="header-controls">
+        <div class="score-badge" id="scoreDisplay">0 / 130</div>
+        <button class="btn-review" onclick="toggleReview()">📊 检查/Review</button>
+    </div>
+</header>
+
+<nav class="nav-tabs" id="navTabs">
+    <!-- Generated by JS -->
+</nav>
+
+<div class="app-container layout-split" id="appLayout">
+    <div class="panel-left" id="panelLeft"></div>
+    <div class="panel-right" id="panelRight"></div>
+</div>
+
+<!-- REVIEW MODAL -->
+<div class="modal-overlay" id="reviewModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 style="margin:0">题目总览 (Question Map)</h3>
+            <button class="modal-close" onclick="toggleReview()">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="review-grid" id="reviewGrid"></div>
+        </div>
+        <div class="review-legend">
+            <div><span class="legend-dot" style="background:var(--success)"></span>答对</div>
+            <div><span class="legend-dot" style="background:var(--error)"></span>答错</div>
+            <div><span class="legend-dot" style="background:#f0f0f0"></span>未答</div>
+        </div>
+    </div>
+</div>
+
+<script>
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(type) {
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    
+    if (type === 'success') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(500, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1000, audioCtx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+    } else {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+        osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+    }
+}
+
+// --- DATASET: REWRITTEN FOR LENGTH BALANCE & FULL SENTENCES ---
+const examData = [
+    {
+        id: "sec1", title: "说明文 (1-5)", mode: "split",
+        content: `
+            <h2 class="passage-title">说明文：幽默感</h2>
+            <p>幽默感，是一种特殊的情绪表现。它是人类面临困境时减轻心理压力的方法之一。俄国文学家契诃夫说过：“不懂得开玩笑的人，是没有希望的人。”可见，生活中的每个人都应当学会幽默，因为多一点儿幽默感，就会少一点儿偏执极端。</p>
+            <p>幽默可以淡化人的消极情绪，消除沮丧与痛苦。具有幽默感的人，生活充满情趣，许多令人痛苦烦恼之事，他们都能够应付自如。若以幽默来处理烦恼与矛盾，会使人感到和谐愉快，相融友好。那么，到底要如何培养幽默感呢？</p>
+            <p>幽默不是油腔滑调，也不是拿别人的缺点加以嘲笑或讽刺。幽默的其中一种表现就是扩大知识面。幽默必须建立在丰富知识的基础上。一个人要有广博的知识，以及察言观色的本领，才能做到妙言成趣，做出恰当的比喻，从而避免不必要的纠纷。因此，要培养幽默感就必须广泛涉猎，不断从浩如烟海的书籍中搜集幽默的浪花。</p>
+            <p>幽默是一种宽容精神的体现。我们要善于体谅他人，就要使自己学会幽默，学会宽容大度，同时还要保持乐观的态度。</p>
+            <p>最后，培养幽默感的另一个方法，是培养敏锐的洞察力和提高观察事物的能力。只有迅速地捕捉事物的本质，以恰当的比喻、诙谐的语言，才能使人们产生轻松的感觉。当然在幽默的同时，还应注意说话时的措辞，避免因自己的措辞过于锋利而坏了气氛。我们要做到幽默但不俗套，使幽默为人类精神提供真正的养料，让我们的四周都洋溢着和谐的气氛。</p>
+        `,
+        questions: [
+            { i:1, q:"为什么幽默非常重要？", a:"C", o:{A:"能让人们看到希望",B:"能使人们偏执极端",C:"能减轻心理的压力",D:"能解决烦恼和难题"}, e:"第一段第二句明确指出：'它是人类面临困境时减轻心理压力的方法之一'。" },
+            { i:2, q:"为什么幽默感要建立在知识的基础上？", a:"D", o:{A:"为了搜集名人故事",B:"为了学会察言观色",C:"为了展现独有才华",D:"为了避免发生纠纷"}, e:"第三段中提到：'一个人要有广博的知识... 才能... 从而避免不必要的纠纷'。" },
+            { i:3, q:"“不断从浩如烟海的书籍中搜集幽默的浪花” 是什么意思？", a:"C", o:{A:"多去海边进行散心",B:"阅读帮助冲破障碍",C:"书中寻找幽默点子",D:"阅读认识幽默的人"}, e:"这是一个比喻句。'浩如烟海'形容书多，'浪花'比喻书中的幽默点子或素材。" },
+            { i:4, q:"哪项不是培养幽默的方法？", a:"D", o:{A:"增加知识",B:"学会体谅",C:"善于观察",D:"轻松面对"}, e:"文中提到了增加知识(第三段)、学会体谅(第四段)、善于观察(第五段)。'轻松面对'是幽默带来的结果，而非培养方法。" },
+            { i:5, q:"句子中“俗套”的意思是什么？", a:"B", o:{A:"繁文缛节",B:"陈旧格调",C:"日常事物",D:"惹人生气"}, e:"俗套通常指陈旧、老套、不新鲜的格调或模式。" }
+        ]
+    },
+    {
+        id: "sec2", title: "记叙文 (6-10)", mode: "split",
+        content: `
+            <h2 class="passage-title">记叙文：幸福在身旁</h2>
+            <p>我出生于小康之家。虽然父母奔波于工作，但总会抽空督促我做功课，并与我共度假日。</p>
+            <p>我的生活过得如此平凡，让我不羡慕其他同学的生活。他们家境富裕，物质享受富足。他们身上的名牌服饰和手上持有的科技产品，往往把我的给比下去，让我觉得自己好寒酸。他们要风得风，要雨得雨，过着饭来张口，衣来伸手的舒适生活，让我这个放学后还得为家务而忙碌的孩子心感不忿。他们的父母忙于工作，无暇看管孩子而使他们的生活无拘无束，拥有无限的自由。看到身边的同学们幸福的模样，我开始对自己的生活产生诸多不满。</p>
+            <p>父母没有能力购买我想要的电子产品，还禁止我约同学出门玩乐。他们限制我的自由，凡事不赞同我的想法。我认为父母不疼爱我了，在他们的眼里，我只是个可有可无的小不点儿。</p>
+            <p>某个早晨，我一觉醒来惊觉眼泪弄湿了我的枕头。我庆幸刚才所看到、所感受到的一切都不是真实的：双亲因一场交通意外离开了我，我顿时成了孤苦伶仃的小孩。从此，我的生活没人照料，我的生命如路边的一棵小草。我拥有许多的电子产品，但在我伤心之际却无法安慰我，倾听我的心事。它们只是一件件冰冷的物品，对我而言，毫无意义。没有双亲的管束，我获得绝对的自由，却让我像失去巢的小鸟，没有方向。我顿时醒悟，我之前所向往及奢望的一切，在得到后原来是那么地虚无缥缈，不切实际。</p>
+            <p>我赶紧跳下床，冲下楼投入妈妈的怀抱。我已忘了上一次拥抱妈妈是在何时。我发现妈妈的头发白了许多，脸庞也不再平滑，我的两行泪再次悄然滑落。妈妈用手为我拭去泪痕。我一手捉紧妈妈的手，一摸，我的心更痛了……</p>
+            <p>原来，幸福就在我身旁。</p>
+        `,
+        questions: [
+            { i:6, q:"哪项不是作者对自己的生活状况的不满？", a:"B", o:{A:"个人自由受限制",B:"父母工作太忙碌",C:"放学必须做家务",D:"无法购买电子品"}, e:"作者抱怨受限(A)、做家务(C)、没电子产品(D)。但他并没有抱怨父母忙碌(B)，实际上他在第一段说父母'总会抽空'陪他。" },
+            { i:7, q:"作者与其他同学比较之后，他对父母抱着什么心态？", a:"B", o:{A:"钦佩",B:"抱怨",C:"忌妒",D:"感恩"}, e:"文中第二段提到'我开始对自己的生活产生诸多不满'，第三段提到'认为父母不疼爱我了'，显示出抱怨的心态。" },
+            { i:8, q:"“一觉醒来惊觉眼泪弄湿枕头”说明了什么？", a:"C", o:{A:"作者昨天睡太迟",B:"作者被父母责骂",C:"梦境触动了作者",D:"觉得生活很困苦"}, e:"作者刚做了一个父母双亡的噩梦，惊醒后发现流泪，说明他被梦境深深触动。" },
+            { i:9, q:"梦中作者把自己比作小草，显示他感觉自己：", a:"A", o:{A:"脆弱且无力",B:"茁壮地成长",C:"被他人践踏",D:"不怕风雨打"}, e:"小草通常象征渺小、无人照料、脆弱。结合'孤苦伶仃'的语境，A最贴切。" },
+            { i:10, q:"作者因什么事情而感到更加心痛？", a:"C", o:{A:"好久没拥抱妈妈",B:"发现妈妈很爱他",C:"妈妈手变得粗糙",D:"妈妈头发变白了"}, e:"前文提到了头发和脸，但这句话特指'一摸'手之后心痛，暗示触感粗糙(C)。" }
+        ]
+    },
+    {
+        id: "sec3", title: "应用文 (11-15)", mode: "split",
+        content: `
+            <h2 class="passage-title">演讲稿：习惯成自然</h2>
+            <p>主席、各位评委老师以及各位同学：<br>中国有句谚语“三岁定终身”。诚然，在幼稚的年龄，我们犹如瞎摸象，全然不知何谓礼让、谦卑、勤奋、怜悯等行为，更无法眺望未来的前途。因此，在家庭、填鸭式的教育以及资讯发达的超载之下，塑造了我们的习惯，影响了我们将来的身心发展。</p>
+            <p>没错，习惯成自然。好的习惯可以耳濡目染慢慢熏陶，抑或后天的培养；坏的习惯犹如毒品，让人慢慢上瘾，久而久之后患无穷。譬如玩电脑游戏，看似有趣且有助于疏解压力，若控制不当，如斯昼夜不分地沉迷其中，会令我们荒废课业，甚至疏离人群，缺乏与人沟通的能力，影响人格发展。又如爱好运动，即便天赋不高，却能锻炼身体，增强体魄，培养团队合作精神，乐趣无穷。纵观看来，好的习惯让人受益匪浅，坏的习惯则弊多于利。</p>
+            <p>那么，习惯是如何养成的呢？习惯从生活开始，如起床、刷牙、洗脸、吃早餐、上学、听课、温书…… 它像一只又一只无形的手推动着我们的作息、脾性以及观念。生活的规律因习惯而衍生。只要仔细观察老爷爷和老奶奶的生活，就可略知一二了。他们的睡眠时间较成年人短，清早起床，一定先活动筋骨：打打太极、跳跳有氧舞蹈、种种花草、爬山、徒步或者与三五成群的好友寒暄饮茶，消磨美好的早晨。“人生七十古来稀”，是养生之道的象征，是逐年累月养成的习惯。你可曾看过老年人的规律作息只有“三分钟”热度吗？</p>
+            <p>是的，习惯成自然。习惯如同马拉松比赛，不是一天、两天取得的胜果。反之，它随着时间的积累，酿成香醇的老酒。学习亦是如此。一个勤奋向上的学生，会不断鞭策自己，按部就班求学，时时刻刻吸取大量的知识，努力不懈地争取时间向人请教，绝非得意一时，又非半途而废。当漫漫时间的煎熬——度过，习惯就像本能一般，你不怕伤，不痛不痒，自然而然形成，让人越做越起劲，享受其中的乐趣。</p>
+            <p>或许，我们常常会想：今天，我只贪睡一会儿，明日再开始计划吧。可是，明日复明日，明日何其多？贪睡十分钟、迟到十五分钟、精神涣散一堂课等，皆显露出懒惰的劣根性。要知道，好的习惯得来不易，需要毅力，需要实践，需要时间；坏的习惯挥之不去，需要决心，需要刻苦，更需要恒心去纠正。若仅仅“三分钟”的热度，最后依旧是空口说白话，无法改变，何来拥抱灿烂的曙光？</p>
+            <p>最后，如果你也和我一样，希望成为更好的学生，请把你的计划写在记事本上，依据时间表慢慢学，天天做，不要放弃；如果你也像我一样，有着改不掉的坏习惯，请虚心接受长辈的提点，让我们开启智慧后停滞的脑袋，慢慢改，天天做，总有一天会成功！谢谢各位。</p>
+        `,
+        questions: [
+            { i:11, q:"句子中所指的“后患无穷”是什么意思？", a:"D", o:{A:"一旦养成，难以根除",B:"一旦养成，前途限量",C:"一旦养成，招人忌妒",D:"一旦养成，祸害无穷"}, e:"'后患无穷'意指以后的祸害没有穷尽，即会有无法预料的严重后果。" },
+            { i:12, q:"作者提“老年人作息”是为了说明什么？", a:"D", o:{A:"习惯延年益寿，必须实践",B:"习惯无论好坏，皆可养成",C:"习惯不分年纪，随行照做",D:"习惯不可停歇，持之以恒"}, e:"作者用反问句强调老年人的规律作息是长年累月的，反衬出习惯不能只有'三分钟热度'，必须持之以恒。" },
+            { i:13, q:"为什么作者认为学习绝非得意一时，又非半途而废？", a:"D", o:{A:"学习如生活，半途而废会扰乱步调",B:"学习在得意时吹嘘；半途而废颓废",C:"学习如酿酒，须要耐力，不可盲目",D:"学习需积累，按部就班，虚心请教"}, e:"文章第四段提到学习像马拉松，需要积累，勤奋的学生会按部就班，而非一时兴起。" },
+            { i:14, q:"为什么习惯可以像本能一样，越做越起劲？", a:"A", o:{A:"只要熬过煎熬，不自觉养成习惯",B:"只有想象美好，习惯便自然养成",C:"只要铭记于心，好习惯就能养成",D:"只要专心向上，困难都一一击倒"}, e:"文中提到'当漫漫时间的煎熬——度过，习惯就像本能一般'。" },
+            { i:15, q:"为什么好习惯得来不易，需要毅力和时间？", a:"C", o:{A:"因为骄傲使人不屑，不肯虚心请教",B:"因为人们习惯拖延，而且半途而废",C:"因为懒惰拖延实践，慢慢冷却毅力",D:"因为三分钟的热度，仅老人才克服"}, e:"第五段提到'明日复明日...皆显露出懒惰的劣根性'，这种劣根性是养成好习惯的阻碍。" }
+        ]
+    },
+    {
+        id: "sec4", title: "图表 (16-20)", mode: "split",
+        content: `
+            <h2 class="passage-title">统计数据：柔佛州华小学生人数</h2>
+            <div class="chart-box">
+                <div class="chart-row">
+                    <div class="chart-label">2010年</div>
+                    <div class="chart-track"><div class="chart-fill" style="width:100%">110,454</div></div>
+                </div>
+                <div class="chart-row">
+                    <div class="chart-label">2014年</div>
+                    <div class="chart-track"><div class="chart-fill" style="width:92%">101,907</div></div>
+                </div>
+                <div class="chart-row">
+                    <div class="chart-label">2018年</div>
+                    <div class="chart-track"><div class="chart-fill" style="width:87%">96,000</div></div>
+                </div>
+                <div class="chart-row">
+                    <div class="chart-label">2021年</div>
+                    <div class="chart-track"><div class="chart-fill" style="width:85%">94,334</div></div>
+                </div>
+            </div>
+            <p><strong>附加资料：</strong><br>…… 2010 年非华裔学生占华小学生人数的 11.84%，到了 2020 年非华裔学生的百分比提高到了 19.75% ……</p>
+        `,
+        questions: [
+            { i:16, q:"从图表中，我们可发现什么？", a:"B", o:{A:"华小学生人数逐年增加",B:"华小学生人数逐年减少",C:"华小学生人数涨幅不大",D:"华小学生人数维持不变"}, e:"数据从2010年的11万下降到2021年的9万，趋势是逐年减少。" },
+            { i:17, q:"华裔家长送孩子到华小的主要原因是什么？", a:"A", o:{A:"重视母语教学",B:"方便接送孩子",C:"易于他人沟通",D:"避免语言障碍"}, e:"华小的核心特征是华文教学，家长送孩子读华小主要是为了传承母语。" },
+            { i:18, q:"柔佛州华小学生人数变化的主要原因是什么？", a:"C", o:{A:"父母偏向居家教学",B:"父母自行教育孩子",C:"华裔人口生育率跌",D:"华小数额已满无法"}, e:"华小学生人数减少的主要宏观原因是华裔人口生育率的持续下跌。" },
+            { i:19, q:"根据 2010 至 2021 年的数据，哪项说明正确？", a:"D", o:{A:"2014 年的学生人数最多",B:"2010 年的学生人数最少",C:"2018 年人数下降幅最大",D:"2021 年人数下降幅最小"}, e:"2018-2021年下降了不到2000人，相比之前的时间段（如2010-2014下降8000人），幅度确实是最小的。" },
+            { i:20, q:"“非华裔学生百分比提高”说明了什么？", a:"B", o:{A:"华小的数量比国小多",B:"华小是多元族群学校",C:"华小教师大部分巫裔",D:"华小靠近非华裔住家"}, e:"非华裔学生比例增加，意味着华小里有更多不同种族的学生，体现了多元族群的特征。" }
+        ]
+    },
+    {
+        id: "sec5", title: "诗歌 (21-25)", mode: "split",
+        content: `
+            <h2 class="passage-title">诗歌：湖水姑娘</h2>
+            <div class="poem-box">
+                湖水姑娘，她的心清如明镜，<br>
+                天空所发生的事，她总是一一反映：<br>
+                小鸟儿们结伴飞过了，<br>
+                偶然一只铁鸟掠过……<br>
+                风阿姨把白云剪成兔子、棉花糖……<br><br>
+                她身旁的花草树木，都各有姿态，<br>
+                这些是我拜访她时，她播放给我看的。<br>
+                我想下湖去，<br>
+                撑船和她玩耍，与她聊天。<br>
+                我投下一颗小石子儿和她商量，她高兴地同意了。<br><br>
+                瞧，那酒窝，<br>
+                一圈，一圈，笑得多美……
+            </div>
+        `,
+        questions: [
+            { i:21, q:"本诗主要是描述什么？", a:"D", o:{A:"湖水姑娘最爱说话",B:"湖水姑娘长得好看",C:"姑娘答应作者游玩",D:"清澈湖水倒映景色"}, e:"诗歌通过拟人手法，主要描写了湖面倒映出的天空和景物。" },
+            { i:22, q:"诗中的“她的心清如明镜”说明了什么？", a:"A", o:{A:"湖水平静又清澈",B:"湖水姑娘很聪明",C:"湖水姑娘没烦恼",D:"湖水姑娘知黑白"}, e:"'心清如明镜'在写景诗中通常形容湖水的平静和清澈见底。" },
+            { i:23, q:"本诗第二段中的铁鸟是指什么？", a:"C", o:{A:"老鹰",B:"风筝",C:"飞机",D:"云朵"}, e:"'铁鸟'是飞机的常见比喻。" },
+            { i:24, q:"“风阿姨把白云剪成兔子……”运用了什么修辞？", a:"B", o:{A:"引用",B:"比拟",C:"夸张",D:"反复"}, e:"赋予'风'以'阿姨'的称呼，并进行'剪'的动作，是拟人（比拟）手法。" },
+            { i:25, q:"作者投石子儿和湖水姑娘商量，表现了什么？", a:"D", o:{A:"作者爱胡闹",B:"作者喜爱湖",C:"作者很尊重",D:"亲近大自然"}, e:"作者与湖水'商量'，表现了人与大自然和谐共处、亲密无间的情感。" }
+        ]
+    },
+    {
+        id: "sec6", title: "文言文 (26-30)", mode: "split",
+        content: `
+            <h2 class="passage-title">文言文：陶侃惜谷</h2>
+            <div class="poem-box" style="font-style:normal; font-family:'Noto Serif SC'">
+                陶侃尝出游，见人持一把未熟稻，侃问：“用此何为？”人云：“行道所见，聊取之耳。”侃大怒曰：“汝既不田，而戏贼人稻！” 执而鞭之。是以百姓勤于农植，家给人足。<br>
+                (选自司马光《陶侃惜谷》)
+            </div>
+            <p><strong>解释：</strong><br>• 尝：曾经<br>• 聊：姑且<br>• 贼：毁害<br>• 给：富裕</p>
+        `,
+        questions: [
+            { i:26, q:"陶侃外出游玩时，看到了什么？", a:"D", o:{A:"有人售卖已熟稻穗",B:"有人售卖未熟稻穗",C:"有人手持已熟稻穗",D:"有人手持未熟稻穗"}, e:"文中云：'见人持一把未熟稻'。" },
+            { i:27, q:"陶侃用什么来打该人？", a:"C", o:{A:"麻绳",B:"稻穗",C:"鞭子",D:"竹竿"}, e:"'执而鞭之'中的'鞭'意为用鞭子打。" },
+            { i:28, q:"为什么陶侃要打该人？", a:"D", o:{A:"那人在田边嬉戏",B:"那人在拔苗助长",C:"那人不理会劝告",D:"那人糟蹋了粮食"}, e:"因为那人'戏贼人稻'（随意糟蹋庄稼），陶侃认为他不事农耕却破坏粮食，所以打他。" },
+            { i:29, q:"文中的“戏贼人稻”说的是什么？", a:"A", o:{A:"为了游戏破坏庄稼",B:"为了生活破坏庄稼",C:"为了实验破坏庄稼",D:"为了解闷破坏庄稼"}, e:"'戏'即儿戏、为了好玩；'贼'在此作动词，意为毁害。指为了好玩而毁坏庄稼。" },
+            { i:30, q:"以下显示陶侃的特点，除了", a:"D", o:{A:"重视农耕",B:"百姓富足",C:"珍惜成果",D:"百姓教训"}, e:"D项'让百姓教训...'文中未提及，文中是陶侃亲自教训了那个人。" }
+        ]
+    },
+    {
+        id: "sec7", title: "语文知识 (31-60)", mode: "center",
+        content: "",
+        questions: [
+            { i:31, q:"“活着，是为理想而奋斗；活着，因现实打压而低头。” 上述句子运用了哪些修辞手法？", a:"D", o:{A:"比喻",B:"比拟",C:"夸张",D:"反复"}, e:"连续两次使用'活着'开头，强调生存的两种状态，属于'反复'。" },
+            { i:32, q:"“小老鼠得意洋洋，炫耀着自己偷来的草莓蛋糕。” 上述句子运用了哪些修辞手法？", a:"B", o:{A:"比喻",B:"比拟",C:"夸张",D:"反复"}, e:"老鼠会有'得意洋洋'、'炫耀'的情绪，这是把物当作人来写，属于拟人（比拟）。" },
+            { i:33, q:"哪个句子运用了“反问”修辞手法？", a:"A", o:{A:"难道字典不是良师益友吗？",B:"朵朵白云就像手中棉花糖。",C:"他长得太高看不见我的脸。",D:"字典有何用处？它教生字。"}, e:"A项用'难道...吗'表达肯定的意思（字典是良师益友），只问不答，是反问。" },
+            { i:34, q:"哪个句子没有运用修辞手法？", a:"D", o:{A:"孩子啊！你是迷途的羔羊。",B:"依蝶是造成旱灾的女妖精。",C:"微风掠过，柳树向我挥手。",D:"旅人沙漠行走找不到水源。"}, e:"A是比喻，B是比喻/夸张，C是比拟（挥手）。D是客观描写。" },
+            { i:35, q:"哪个句子没有运用“比喻”修辞手法？", a:"B", o:{A:"人的天职是勇于探索真理。",B:"老师气得头发都竖了起来。",C:"此地不留人，自有留人处。",D:"不识老板，有眼不识泰山。"}, e:"B项“头发都竖了起来”属于夸张修辞。D项“有眼不识泰山”包含了借喻。" },
+            { i:36, q:"下列句子运用了“比拟”修辞手法，除了", a:"A", o:{A:"蚂蚁努力搬蛋糕，却没成功。",B:"蜘蛛屁股吐丝，终于织成网。",C:"蚕缩紧身，故意露出一对脚。",D:"金鱼穿着各色鲜艳的“衣裳”。"}, e:"A是写实描写（蚂蚁搬东西是本能）。B（织网）、C（故意露出）、D（穿衣裳）都有拟人化成分。" },
+            { i:37, q:"哪项的修辞手法与上面句子（“尽信书不如无书”）的修辞手法相同？", a:"D", o:{A:"蚕拉大嗓子高歌，吸引动物。",B:"太阳挂在天空，好比大火球。",C:"为将来努力学习，勤力奋斗。",D:"少壮不努力，老大徒伤悲。",}, e:"题干运用了引用修辞，D项也是引用修辞。A是比拟，B是比喻，C是排比/反复。" },
+            { i:38, q:"哪个句子没有运用“夸张”修辞手法？", a:"C", o:{A:"今天真是热得头顶直冒烟！",B:"弹指之间，姐姐已是中学生。",C:"爸爸好比蜜蜂，为家而奔波。",D:"解释过上千次，你还不相信？"}, e:"C是比喻（明喻，'好比'）。A、B、D都是夸张。" },
+            { i:39, q:"哪个句子运用了“比喻”修辞手法？", a:"D", o:{A:"小蝌蚪在水翻筋斗，显本领。",B:"青蛙穿绿背心，围白色肚兜。",C:"乌龟脚划半天，把头往上顶。",D:"蝴蝶像空中彩纸，随风飘去。"}, e:"D中'像是...彩纸'是明显的比喻。" },
+            { i:40, q:"根据上文（引用句），哪项的修辞手法与画线部分所使用的修辞手法相同？", a:"D", o:{A:"再等下去，恐怕要老十岁了。",B:"住外公家，过小公主般生活。",C:"心跳停止，世上一切都静止。",D:"柳暗花明又一村，天无绝路。"}, e:"画线部分应为引用句（冬天的句子）。D项引用了陆游的诗句，修辞手法相同。" },
+            { i:41, q:"哪组字的笔画数是相同的？", a:"C", o:{A:"诞、附",B:"离、鸦",C:"偶、堕",D:"鼎、敲"}, e:"偶(11画)，堕(11画)。" },
+            { i:42, q:"哪组是不正确的？", a:"D", o:{A:"暴 (日部)",B:"普 (日部)",C:"岛 (山部)",D:"泉 (水部)"}, e:"'泉'的部首是'白'，不是'水'。" },
+            { i:43, q:"“觉”字要加上什么部首，才能与“拌”成词？", a:"A", o:{A:"扌",B:"木",C:"土",D:"辶"}, e:"加上'扌'变成'搅'，组成'搅拌'。" },
+            { i:44, q:"哪个字的笔画数和“蒸”相同？", a:"B", o:{A:"疑",B:"愚",C:"舞",D:"漆"}, e:"'蒸'是13画。'愚'也是13画。" },
+            { i:45, q:"哪个字的最后一笔是“丿”？", a:"C", o:{A:"仇",B:"吸",C:"奶",D:"必"}, e:"'奶'字的最后一笔是撇（丿）。" },
+            { i:46, q:"哪项是“奈”字的部首？", a:"B", o:{A:"一",B:"大",C:"小",D:"二"}, e:"'奈'的部首是'大'。" },
+            { i:47, q:"哪项是“印”的笔顺？", a:"A", o:{A:"撇、竖提、横、横、横折钩、竖",B:"撇、横、竖提、横、横折钩、竖",C:"撇、竖钩、横、横、横折、竖",D:"撇、竖、横、横、竖钩、横"}, e:"印字笔顺：撇、竖提、横、横、横折钩、竖。" },
+            { i:48, q:"哪组词有别字？", a:"A", o:{A:"幼想 / 梦幻",B:"干扰 / 统计",C:"整洁 / 治疗",D:"等待 / 位置"}, e:"A项'幼想'应为'幻想'。" },
+            { i:49, q:"哪个句子有别字？", a:"A", o:{A:"我国有许多引人入圣的胜地。",B:"爷爷每天清晨到公园做早操。",C:"小鸟在无边无际天空中飞翔。",D:"警方揭穿骗人手法避免上当。"}, e:"应为'引人入胜'，'圣'错。" },
+            { i:50, q:"哪个句子没有别字？", a:"C", o:{A:"一片欢笑声中节束了那郊游。",B:"刻服了种种困难后尝到果实。",C:"幽静小径上散步，心情舒畅。",D:"祖父七十多岁，切像年轻人。"}, e:"A节束->结束；B刻服->克服；D切像->却像。C正确。" },
+            { i:51, q:"哪项是中性词？", a:"B", o:{A:"教诲",B:"教育",C:"教唆",D:"教导"}, e:"'教育'是中性词。'教诲'含褒义，'教唆'含贬义。" },
+            { i:52, q:"哪项是贬义的成语？", a:"D", o:{A:"高谈阔论",B:"抛砖引玉",C:"守口如瓶",D:"子虚乌有"}, e:"'子虚乌有'指假设的、不存在的，多含贬义，指胡编乱造。" },
+            { i:53, q:"哪项是褒义词？", a:"C", o:{A:"渺小",B:"鄙视",C:"纯洁",D:"傲慢"}, e:"'纯洁'是褒义词。" },
+            { i:54, q:"哪项是规范词？", a:"A", o:{A:"挂锁",B:"睡房",C:"园游会",D:"交通圈"}, e:"A'挂锁'是规范词。其他多为方言词（如睡房->卧室，交通圈->环岛）。" },
+            { i:55, q:"哪个字所构的词都是正确的？", a:"D", o:{A:"即然 / 即使",B:"技俩 / 技巧",C:"部置 / 部首",D:"即使 / 既然"}, e:"A即然->既然; B技俩->伎俩; C部置->布置。" },
+            { i:56, q:"哪个字所构的词是不正确的？", a:"B", o:{A:"辩论 / 辨认",B:"既便 / 既然",C:"即使 / 即刻",D:"毕竟 / 竟然"}, e:"B既便->即便。" },
+            { i:57, q:"“就快上台表演了，____离现在还有十分钟...”", a:"D", o:{A:"巨",B:"炬",C:"拒",D:"距"}, e:"'距离'。" },
+            { i:58, q:"“每个人的____遇都不尽相同。”", a:"C", o:{A:"计",B:"技",C:"际",D:"迹"}, e:"'际遇'。" },
+            { i:59, q:"“我下定____心，今后____对不再相信...”", a:"B", o:{A:"绝……决",B:"决……绝",C:"诀……绝",D:"决……抉"}, e:"'决心'，'绝对'。" },
+            { i:60, q:"“在小学时就奠定了一定的语文____...”", a:"B", o:{A:"基地",B:"基础",C:"基本",D:"基调"}, e:"'基础'。" }
+        ],
+    },
+    {
+        id: "sec7b", title: "语文知识 (61-100)", mode: "center",
+        content: "",
+        questions: [
+            { i:61, q:"“存在着许多不为人知的奥秘，等待人类去____。”", a:"C", o:{A:"追求",B:"查询",C:"探索",D:"观照"}, e:"'探索奥秘'是固定搭配。" },
+            { i:62, q:"“处理事情时十分____，不知何时才能____一些。”", a:"D", o:{A:"粗鲁……斯文",B:"灵活……呆板",C:"单纯……复杂",D:"鲁莽……稳重"}, e:"'鲁莽'对应'稳重'，符合语境。" },
+            { i:63, q:"“我们不能用强制的手段夺去他人的自由。”", a:"B", o:{A:"剥削",B:"剥夺",C:"剥离",D:"剥落"}, e:"'剥夺'自由。" },
+            { i:64, q:"哪个句子中的“散播”用得正确？", a:"C", o:{A:"狂风吹来，叶子散播了满地。",B:"花园里，不时散播出阵阵香。",C:"胡乱散播谣言，是缺德行为。",D:"战乱中散播古董，偶然寻获。"}, e:"'散播'常用于消息、谣言、种子等。A应为散落，B应为散发，D应为流落/散失。" },
+            { i:65, q:"哪个句子中画线的词语用得正确？", a:"B", o:{A:"主人热情的厚待，宾至如归。",B:"成功在于他善待所有的员工。",C:"前百名顾客获得特别的对待。",D:"胜义非亲生，从不期待着他。"}, e:"'善待'意为好好对待，符合语境。" },
+            { i:66, q:"“放置在柜子里的茶叶已经走味儿了。”", a:"B", o:{A:"变质腐败",B:"失去原味",C:"泄露气味",D:"味道苦涩"}, e:"'走味儿'指失去原来的味道。" },
+            { i:67, q:"“谈判破裂后，双方不愉快地离开。”", a:"B", o:{A:"出现裂缝",B:"关系分裂",C:"各持己见",D:"欠缺完美"}, e:"此处指谈判失败，关系分裂。" },
+            { i:68, q:"“徒手将匪徒制伏了，真是宝刀不老！”", a:"D", o:{A:"轻易",B:"费力",C:"快速",D:"空手"}, e:"'徒手'即空手。" },
+            { i:69, q:"“第一次上台表演，她却表现得相当自然。”", a:"D", o:{A:"懈怠",B:"自在",C:"陌生",D:"尴尬"}, e:"此处'自然'指大方、不拘束。反义词是'尴尬'或'拘谨'。" },
+            { i:70, q:"“____刚刚看过机灵猴子，____贪睡熊猫就显得鲁钝。”", a:"C", o:{A:"既然……就",B:"先……然后",C:"由于……因此",D:"与其……不如"}, e:"前后句意形成因果对比，'由于...因此...'符合逻辑。" },
+            { i:71, q:"“____姐姐远赴国外求学，我和她常常电邮联络。”", a:"D", o:{A:"关于",B:"根据",C:"为了",D:"自从"}, e:"'自从'表示从过去某个时间开始。" },
+            { i:72, q:"“他的成就如此辉煌，是一般人望梅止渴的。”", a:"A", o:{A:"名词……形容词",B:"动词……形容词",C:"形容词……名词",D:"形容词……动词"}, e:"'成就'是名词，'辉煌'形容词。" },
+            { i:73, q:"哪项量词和词语的搭配不正确？", a:"D", o:{A:"块：瓦、蛋糕",B:"枚：针、勋章",C:"卷：胶卷、录音",D:"把：学校、钥匙"}, e:"'一把学校'搭配错误，应为'所'。" },
+            { i:74, q:"“大雨过后，那 P 街灯的四周尽是一 Q 飘落的花瓣。”", a:"D", o:{A:"支/层",B:"管/团",C:"行/朵",D:"盏/片"}, e:"一盏街灯，一片花瓣。" },
+            { i:75, q:"“哥哥正做一 P 报告，去一 Q 湖大有收获，姐姐哈的一 R 笑。”", a:"C", o:{A:"份/趟/下",B:"本/回/起",C:"份/趟/声",D:"个/轮/声"}, e:"一份报告，去一趟，笑了一声。" },
+            { i:76, q:"哪个句子有语病？", a:"A", o:{A:"我们都强忍泪水，不被难过。",B:"既是学生，就非剪个发型可。",C:"青青草坪，被阳光晒成枯黄。",D:"老伯去世，朋友不来闲聊了。"}, e:"A项'不被老师难过'语序混乱，应为'不让老师难过'。" },
+            { i:77, q:"哪个句子有语病？", a:"A", o:{A:"他相当聪明一下，很快上手。",B:"流行的东西很快会被新取代。",C:"继续拖延时间，会失去机会。",D:"设法增强免疫力，不让病入。"}, e:"A项'相当聪明一下'是方言式口语表达，不规范。" },
+            { i:78, q:"哪个句子没有语病？", a:"C", o:{A:"大约在下午四时左右到达。",B:"大家都希望他病赶快好起。",C:"小丑模样，不禁让观众大笑。",D:"美兰对作家身世特别感兴趣。"}, e:"A'大约'与'左右'重复；B'病好起来'搭配不当；D'格外'与'特别'重复。" },
+            { i:79, q:"哪个句子没有语病？", a:"C", o:{A:"这块饼干已经漏风，很难吃。",B:"手湿湿摸插座，一定会烁电。",C:"别装蒜了，快点把实情说出！",D:"吃不完这些，你帮我吃埋份。"}, e:"A'漏风'应为'受潮'；B'烁电'应为'触电'；D'吃埋'是方言。" },
+            { i:80, q:"哪个句子是正确的？", a:"D", o:{A:"明天决不拖到今天能做的事。",B:"今天决不拖到明天能做的事。",C:"明天能做的事决不拖到今天。",D:"今天能做的事决不拖到明天。"}, e:"今日事今日毕，D项语序正确。" },
+            { i:81, q:"哪个句子是正确的？", a:"C", o:{A:"三大民族展现那套服装特色。",B:"三大民族文化特色展现服装。",C:"那套服装展现三大民族特色。",D:"那套服装展现文化特色民族。"}, e:"C项主谓宾搭配得当。" },
+            { i:82, q:"哪项是假设复句？", a:"D", o:{A:"既然答应了，就不该违背。",B:"虽年纪小，说话甚有条理。",C:"铃声响了，丽梅冲入课室。",D:"要是真心悔过，就该反省。"}, e:"'要是...那'表示假设关系。" },
+            { i:83, q:"“他的性格古怪，有时沉默寡言，有时又口若悬河。”", a:"B", o:{A:"选择复句",B:"并列复句",C:"递进复句",D:"条件复句"}, e:"'有时...有时...'表示并列关系。" },
+            { i:84, q:"“由于团队发挥了高度合作精神，所以工程比预期早完成。”", a:"C", o:{A:"转折复句",B:"承接复句",C:"因果复句",D:"假设复句"}, e:"'由于...所以'表示因果关系。" },
+            { i:85, q:"哪个句子和（任凭他怎么游说，我们的决心是不会动摇的）同类？", a:"B", o:{A:"如果再不放晴，这变成泽国。",B:"任凭他怎么说，我不会动摇。",C:"听到消息惊讶，接着感叹起。",D:"尽管工作忙碌，还是做运动。"}, e:"例句是条件/让步复句。B也是。D是转折。" },
+            { i:86, q:"“不但有美丽的山川，还有遍地盛开的小黄花，真是____。”", a:"A", o:{A:"美不胜收",B:"五光十色",C:"花枝招展",D:"万紫千红"}, e:"'美不胜收'形容美好的东西太多，看不过来。" },
+            { i:87, q:"哪组成语的意思相反？", a:"D", o:{A:"后会有期 / 来日方长",B:"有口无心 / 言不由衷",C:"有始有终 / 善始善终",D:"坚持不懈 / 半途而废"}, e:"D项意思相反。" },
+            { i:88, q:"“我们学习任何新事物，都要 P，不能 Q。”", a:"A", o:{A:"持之以恒 / 半途而废",B:"坚持不懈 / 有始有终",C:"一心一意 / 三心二意",D:"全神贯注 / 东张西望"}, e:"学习要'持之以恒'，不能'半途而废'。" },
+            { i:89, q:"“我非常愿意买面包，但是我实在心有余而力不足...”", a:"A", o:{A:"力不从心",B:"声嘶力竭",C:"筋疲力尽",D:"随心所欲"}, e:"'心有余而力不足'即'力不从心'。" },
+            { i:90, q:"哪个画线的成语用得不正确？", a:"A", o:{A:"停泊在海上的船只水涨船高。",B:"体育馆，早已挤得水泄不通。",C:"经周密调查，悬案水落石出。",D:"时机成熟了，自然水到渠成。"}, e:"'水涨船高'比喻事物随着它所凭借的基础的提高而提高，不用于描述物理上的船随水涨。" },
+            { i:91, q:"“____，我自己做过的事从不推卸责任。”", a:"D", o:{A:"好汉不吃眼前亏",B:"好汉不夸当年勇",C:"好汉就怕病来磨",D:"好汉做事好汉当"}, e:"'好汉做事好汉当'指敢做敢当。" },
+            { i:92, q:"淑慧：“____，其实我已经想通了，不再跟对方计较。”", a:"D", o:{A:"说出的话，泼出的水",B:"说者无心，听者有意",C:"话一句说，饭一口吃",D:"谁人背后无人说人"}, e:"劝解人不要计较别人的议论，常用'谁人背后无人说'。" },
+            { i:93, q:"“有些谣言传说的人多了，假的也会变成真的...”", a:"D", o:{A:"一人得道，鸡犬升天",B:"一人计短，二人计长",C:"一人造反，九族全诛",D:"一人传虚，万人传实"}, e:"'一人传虚，万人传实'指本来没有的事，传的人多了，就信以为真。" },
+            { i:94, q:"歇后语“黑白无常叙交情”的后一部分是什么？", a:"A", o:{A:"鬼话连篇",B:"口若悬河",C:"口蜜腹剑",D:"沉默寡言"}, e:"黑白无常是鬼，叙交情就是讲鬼话 -> 鬼话连篇。" },
+            { i:95, q:"哪项是不正确的？", a:"D", o:{A:"泥菩萨过河——自身难保",B:"一个萝卜一个坑——没多",C:"老虎头上拍苍蝇——找死",D:"两个哑巴吵架——下辈子"}, e:"D项通常是'两个哑巴吵架——难解难分'或'有口难言'。" },
+            { i:96, q:"哪个句子的标点符号用得正确？", a:"D", o:{A:"（蓝色多瑙河）是一首著名的乐曲，旋律非常优美。",B:"托马斯，爱迪生于一八四七年，诞生于美国的俄州。",C:"理科大学《理大》的总校，位于我国槟城的牛汝莪。",D:"俗语说：“长江后浪推前浪”，你可明白这就话含义？"}, e:"A应用书名号；B人名间隔用·；C简称应用括号；D正确。" },
+            { i:97, q:"哪个句子的标点符号用得正确？", a:"C", o:{A:"他十分惊讶地说：啊，原来是你，真没想到会遇见。",B:"母亲叮嘱我道，你刚学会骑车，在外头千万要小心。",C:"他结结巴巴地说：“先生，对……不起……您认错人了！”",D:"父亲，无情的岁月：已在您的头上刻下了几道皱纹。"}, e:"C项省略号用法正确，表示断断续续。" },
+            { i:98, q:"哪个句子的标点符号用得不正确？", a:"A", o:{A:"屋外又黑；屋内却温暖舒适。",B:"记得他以前热心。可是现在…",C:"国庆（8月31日）是大日子。",D:"刁曼岛——南海的一颗宝石。"}, e:"A项分句简短且意思紧密，应用逗号，分号略显生硬。" },
+            { i:99, q:"哪个句子的标点符号用得不正确？", a:"C", o:{A:"青藏高原是世界最大的高原，因此号称“世界屋脊”。",B:"“二十四节气”是表示季节更替，气候变化的时间法。",C:"欧阳修曾来醉翁亭饮酒赋诗，并撰写了“醉翁亭记”。",D:"松竹梅在岁寒中同生，称“岁寒三友”，比喻好友谊。"}, e:"C项《醉翁亭记》是文章篇名，应用书名号，而非引号。" },
+            { i:100, q:"哪个句子的标点符号用得不正确？", a:"C", o:{A:"泰姬陵是一座遐迩闻名的陵墓，被誉为“印度的珍珠”。",B:"西藏的佛教圣地布达拉宫，被誉为“十大土木建筑”。",C:"一五零三 —— 一五零六 年间，达芬奇创作了肖像画。",D:"故宫的建筑风格宏伟壮丽，在明清两代又称“紫禁城”。"}, e:"连接时间段应用连接号（–）或波浪号，破折号（——）太长且用法不对。" }
+        ]
+    },
+    {
+        id: "sec8", title: "常识 (101-130)", mode: "center",
+        content: "",
+        questions: [
+            { i:101, q:"哪个词语的读音是不正确的？", a:"C", o:{A:"屏幕 (píng)",B:"屏障 (zhàng)",C:"屏弃 (píng qì)",D:"屏息 (bǐng)"}, e:"'屏弃'的'屏'应读 bǐng，同'摒'。" },
+            { i:102, q:"“gān gà” 是哪项的读音？", a:"B", o:{A:"感慨",B:"尴尬",C:"慷慨",D:"杠杆"}, e:"尴尬读作 gān gà。" },
+            { i:103, q:"哪项画横线的字的读音是正确的？", a:"A", o:{A:"埋怨 (mán)",B:"晕头 (yūn)",C:"埋没 (mān)",D:"转弯 (zhuàn)"}, e:"埋怨 (mán)，晕头转向 (yūn)，埋没 (mái)，转弯 (zhuǎn)。" },
+            { i:104, q:"哪些“埋”字的读音相同？(I:埋怨 II:隐姓 III:十面 IV:埋头)", a:"D", o:{A:"I, II 和 III",B:"I, II 和 IV",C:"I, III 和 IV",D:"II, III 和 IV"}, e:"埋(mán)怨，埋(mái)葬。II, III, IV 读 mái。" },
+            { i:105, q:"哪个词的声母是相同的？", a:"D", o:{A:"掌/握",B:"微/风",C:"概/括",D:"珍/珠"}, e:"珍(zh), 珠(zh)。" },
+            { i:106, q:"哪个词的韵母不相同？", a:"D", o:{A:"从容",B:"汪洋",C:"哆嗦",D:"辗转"}, e:"辗(an), 转(uan)。韵母不同。" },
+            { i:107, q:"哪个是轻声词？", a:"B", o:{A:"西瓜",B:"漂亮",C:"失败",D:"遵守"}, e:"'漂亮'的'亮'读轻声。" },
+            { i:108, q:"哪个词语中的“一”念作“yí”？", a:"B", o:{A:"第一",B:"一趟",C:"尝一",D:"一想"}, e:"'趟'是四声，'一'在四声前变二声(yí)。" },
+            { i:109, q:"哪个句子中的“啊”念作“nga”？", a:"B", o:{A:"失败乃成功之母啊！",B:"不懂就问，问了懂啊！",C:"抱怨是不能解决的啊！",D:"快想想解决的方法啊！"}, e:"懂(dong) + 啊 = nga。" },
+            { i:110, q:"哪个句子中的“啊”念作“na”？", a:"D", o:{A:"你怎么又迟到啊？",B:"你昨天去了哪啊？",C:"这里真是好地啊！",D:"定要改掉习惯啊！"}, e:"惯(guan) + 啊 = na。" },
+            { i:111, q:"“月上柳梢头，人约黄昏后”描写哪个节日？", a:"C", o:{A:"端午节",B:"七夕节",C:"元宵节",D:"中秋节"}, e:"这是欧阳修《生查子·元夕》，描写元宵节。" },
+            { i:112, q:"《诗经》是第一部诗歌总集，共有多少首？", a:"D", o:{A:"二百首",B:"二零五",C:"三百首",D:"三零五"}, e:"《诗经》共305篇，故称'诗三百'。" },
+            { i:113, q:"《红楼梦》是中国著名小说。它的别名是？", a:"B", o:{A:"《金陵记》",B:"《石头记》",C:"《情僧录》",D:"《风月鉴》"}, e:"《红楼梦》又名《石头记》。" },
+            { i:114, q:"以下哪部是中国古代最大的百科全书？", a:"D", o:{A:"《史记》",B:"《三国》",C:"《四库》",D:"《永乐》"}, e:"《永乐大典》被誉为世界有史以来最大的百科全书。" },
+            { i:115, q:"哪项搭配是不正确的？", a:"D", o:{A:"杜甫：诗圣",B:"李白：诗仙",C:"欧阳：文圣",D:"商隐：夫子"}, e:"'诗家夫子'指王昌龄，不是李商隐。" },
+            { i:116, q:"中国的“四书”有哪些？", a:"D", o:{A:"论语周易大学中庸",B:"诗经孟子大学中庸",C:"论语孟子尚书中庸",D:"论语孟子大学中庸"}, e:"四书指《论语》《孟子》《大学》《中庸》。" },
+            { i:117, q:"以下哪句话出自孟子？", a:"C", o:{A:"水能载舟，亦能覆舟",B:"民惟邦本，本固邦宁",C:"独乐乐，与人乐乐？",D:"先天下忧，后天下乐"}, e:"C项出自《孟子·梁惠王下》。" },
+            { i:118, q:"“牛郎织女”的故事属于哪一类？", a:"C", o:{A:"中国四史",B:"古典小说",C:"四大传说",D:"四大书院"}, e:"牛郎织女是中国四大民间传说之一。" },
+            { i:119, q:"《孙子兵法》的作者是谁？", a:"C", o:{A:"孙权",B:"孙良",C:"孙武",D:"孙膑"}, e:"孙武（孙子）。" },
+            { i:120, q:"《红楼梦》作者曹雪芹。“雪芹”是他的", a:"D", o:{A:"姓",B:"名",C:"字",D:"号"}, e:"曹雪芹，名沾，字梦阮，号雪芹。" },
+            { i:121, q:"哪项不能与“雨字头”组成一个汉字？", a:"D", o:{A:"每",B:"田",C:"令",D:"瑕"}, e:"每(霉), 田(雷), 令(零)。瑕是玉字旁。" },
+            { i:122, q:"哪个句子中的黑字体的读音是正确的？", a:"B", o:{A:"散(sân)步",B:"宿(shè)舍",C:"与(yù)其",D:"茅塞(säi)"}, e:"宿舍读 shè。散步(sàn)，与(yǔ)，茅塞(sè)。" },
+            { i:123, q:"“不慌不忙” 中的“不”应依序念作", a:"A", o:{A:"bù, bù",B:"bù, bú",C:"bu, bu",D:"bú, bu"}, e:"不(bù)慌(huāng) - 不变调; 不(bù)忙(máng) - 不变调。" },
+            { i:124, q:"哪个句子有别字？", a:"C", o:{A:"战争造成了损失，苦了百姓。",B:"黎明时分，青蛙在池塘呱叫。",C:"农庄出现怪兽，用爪子黎田。",D:"黎族是少数民族，分布海南。"}, e:"应为'犁田'。" },
+            { i:125, q:"哪项和句子中“黄昏”的意思相近？", a:"A", o:{A:"夕阳西沉",B:"倦鸟归巢",C:"旭日东升",D:"夜深人静"}, e:"黄昏时分即夕阳西下，倦鸟归巢之时。" },
+            { i:126, q:"哪项不是主谓短语？", a:"D", o:{A:"爸爸下厨",B:"会议开始",C:"脾气暴躁",D:"春夏秋冬"}, e:"'春夏秋冬'是并列短语。其他都是名词+动词/形容词的主谓结构。" },
+            { i:127, q:"哪项不是非主谓句？", a:"D", o:{A:"请进！",B:"别迟到！",C:"起风了！",D:"你病吗？"}, e:"'你病了吗'有主语(你)和谓语(病)，是主谓句。" },
+            { i:128, q:"哪项只有一个语素？", a:"B", o:{A:"报恩",B:"扑朔",C:"恩典",D:"感恩"}, e:"'扑朔'是联绵词，拆开无独立意义，算一个语素。" },
+            { i:129, q:"代表作品《家》《春》《秋》的作者是谁？", a:"B", o:{A:"鲁迅",B:"巴金",C:"郭沫若",D:"叶圣陶"}, e:"巴金的激流三部曲《家》《春》《秋》。" },
+            { i:130, q:"“婵娟”是指什么？", a:"D", o:{A:"姻缘",B:"太阳",C:"星星",D:"月亮"}, e:"'千里共婵娟'，婵娟借指月亮。" }
+        ]
+    }
+];
+
+// --- APP ENGINE ---
+let currentScore = 0;
+let totalAnswered = 0;
+const totalQ = examData.reduce((acc, sec) => acc + sec.questions.length, 0);
+
+function init() {
+    renderTabs();
+    switchSection(0);
+    renderReviewGrid();
+}
+
+function renderTabs() {
+    const nav = document.getElementById('navTabs');
+    nav.innerHTML = examData.map((sec, idx) => 
+        `<button class="nav-tab ${idx===0?'active':''}" onclick="switchSection(${idx})">${sec.title}</button>`
+    ).join('');
+}
+
+function switchSection(idx) {
+    document.querySelectorAll('.nav-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+    const section = examData[idx];
+    const app = document.getElementById('appLayout');
+    
+    if(section.mode === 'split') {
+        app.className = 'app-container layout-split';
+        document.getElementById('panelLeft').innerHTML = section.content;
+    } else {
+        app.className = 'app-container layout-center';
+        document.getElementById('panelLeft').innerHTML = '';
+    }
+
+    const right = document.getElementById('panelRight');
+    right.innerHTML = section.questions.map(q => `
+        <div class="q-card" id="card-${q.i}">
+            <div class="q-text">${q.i}. ${q.q}</div>
+            <div class="options-grid">
+                ${Object.entries(q.o).map(([key, val]) => `
+                    <div class="opt-btn" onclick="checkAnswer(${q.i}, '${key}', '${q.a}')">
+                        <div class="opt-letter">${key}</div>
+                        <div class="opt-content">${val}</div>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="explanation" id="expl-${q.i}">
+                <strong>🎓 老师的话：</strong> ${q.e}
+            </div>
+        </div>
+    `).join('');
+    
+    right.scrollTop = 0;
+}
+
+function checkAnswer(qIdx, choice, correct) {
+    const card = document.getElementById(`card-${qIdx}`);
+    if (card.classList.contains('answered')) return;
+    card.classList.add('answered');
+
+    const opts = card.querySelectorAll('.opt-btn');
+    const expl = document.getElementById(`expl-${qIdx}`);
+    const reviewItem = document.getElementById(`review-item-${qIdx}`);
+    
+    let isCorrect = (choice === correct);
+    
+    opts.forEach(btn => {
+        const key = btn.querySelector('.opt-letter').innerText;
+        if (key === correct) btn.classList.add('success');
+        if (key === choice && !isCorrect) btn.classList.add('error');
+    });
+
+    if (isCorrect) {
+        card.classList.add('correct');
+        reviewItem.classList.add('correct');
+        currentScore++;
+        playTone('success');
+        if(navigator.vibrate) navigator.vibrate(50);
+    } else {
+        card.classList.add('wrong');
+        reviewItem.classList.add('wrong');
+        playTone('error');
+        if(navigator.vibrate) navigator.vibrate([50, 50, 50]);
+    }
+
+    totalAnswered++;
+    document.getElementById('scoreDisplay').innerText = `得分: ${currentScore} / 130`;
+    expl.style.display = 'block';
+}
+
+function renderReviewGrid() {
+    const grid = document.getElementById('reviewGrid');
+    let html = '';
+    examData.forEach((sec, sIdx) => {
+        sec.questions.forEach(q => {
+            html += `<div class="review-item" id="review-item-${q.i}" onclick="jumpToQuestion(${sIdx}, ${q.i})">${q.i}</div>`;
+        });
+    });
+    grid.innerHTML = html;
+}
+
+function toggleReview() {
+    const modal = document.getElementById('reviewModal');
+    modal.classList.toggle('open');
+}
+
+function jumpToQuestion(secIdx, qId) {
+    toggleReview(); // Close modal
+    switchSection(secIdx); // Switch tab
+    
+    // Wait for DOM update
+    setTimeout(() => {
+        const card = document.getElementById(`card-${qId}`);
+        if(card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('focus');
+            setTimeout(() => card.classList.remove('focus'), 2000);
+        }
+    }, 100);
+}
+
+init();
+</script>
+</body>
+</html>
